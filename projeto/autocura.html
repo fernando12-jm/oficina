@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="style.css">
+<title>Oficina – Sistema de Gestão de Oficina</title>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-emblem">🔧</div>
+      <div class="login-logo-mark">AUTO<em>CURA</em></div>
+      <div class="login-logo-sub">Gestão de Oficina Mecânica</div>
+    </div>
+    <div class="fg"><label>Utilizador</label><input id="lu" type="text" placeholder="ex: admin" autocomplete="username"></div>
+    <div class="fg"><label>Palavra-passe</label><input id="lp" type="password" placeholder="••••••••" autocomplete="current-password"></div>
+    <button class="btn btn-gold" onclick="doLogin()">Entrar no Sistema →</button>
+    <div class="login-hint">
+      <p>Credenciais de demonstração:</p>
+      <p><code>admin</code> / <code>admin123</code> &nbsp;·&nbsp; <code>recepcao</code> / <code>recepcao2026</code></p>
+      <p><code>mecanico1</code> / <code>oficina2026</code> &nbsp;·&nbsp; <code>mecanico2</code> / <code>oficina2026</code></p>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div id="sb-ov" onclick="closeSB()"></div>
+  <aside id="sidebar">
+    <div class="sb-head">
+      <div class="sb-logo">AUTO<em>CURA</em></div>
+      <div class="sb-tagline">Gestão de Oficina</div>
+    </div>
+    <nav id="sidebar-nav"></nav>
+    <div class="sb-foot">
+      <div class="av" id="sb-av">A</div>
+      <div class="sb-user-info">
+        <div class="sb-user-name" id="sb-uname">—</div>
+        <div class="sb-user-role" id="sb-urole">—</div>
+      </div>
+      <button class="btn-out" onclick="doLogout()" title="Sair">⏻</button>
+    </div>
+  </aside>
+
+  <div id="main">
+    <div id="topbar">
+      <button class="hamburger" onclick="openSB()">☰</button>
+      <h2 id="topbar-title">Dashboard</h2>
+      <div class="tb-search">
+        <input id="gsearch" type="text" placeholder="Pesquisar matrícula..." onkeydown="if(event.key==='Enter')gSearch()">
+      </div>
+      <div class="tb-right">
+        <span class="role-chip" id="role-chip">—</span>
+        <button class="btn btn-ghost btn-sm" onclick="doLogout()">Sair</button>
+      </div>
+    </div>
+
+    <div id="content">
+
+      <!-- DASHBOARD -->
+      <div class="page" id="page-dashboard">
+        <div class="ph">
+          <div><div class="ph-title">Dashboard</div><div class="ph-sub" id="dash-sub">Bem-vindo ao AutoPro</div></div>
+        </div>
+        <div class="cards" id="dash-cards"></div>
+        <div class="sbox">
+          <div class="sbox-head"><span class="sbox-title">📋 Últimas Ordens de Serviço</span></div>
+          <div class="tw"><table><thead><tr id="dash-os-th"></tr></thead><tbody id="dash-os-tb"></tbody></table></div>
+        </div>
+        <div class="sbox" id="dash-stock-alert" style="display:none">
+          <div class="sbox-head"><span class="sbox-title">⚠️ Peças com Stock Crítico</span></div>
+          <div class="tw"><table><thead><tr><th>Código</th><th>Peça</th><th>Qtd Atual</th><th>Qtd Mín.</th></tr></thead><tbody id="dash-stock-tb"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- CLIENTES -->
+      <div class="page" id="page-clientes">
+        <div class="ph">
+          <div><div class="ph-title">Clientes</div><div class="ph-sub">Gestão de clientes e veículos</div></div>
+          <div class="ph-actions" id="cli-actions"></div>
+        </div>
+        <div class="sbox">
+          <div class="sbox-head"><span class="sbox-title" id="cli-count">—</span></div>
+          <div class="tw"><table><thead><tr><th>Nome</th><th>Telefone</th><th>Email</th><th>Morada</th><th>Veículos</th><th>Ações</th></tr></thead><tbody id="cli-tb"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- ORDENS DE SERVIÇO -->
+      <div class="page" id="page-os">
+        <div class="ph">
+          <div><div class="ph-title">Ordens de Serviço</div><div class="ph-sub">Ciclo de vida completo</div></div>
+          <div class="ph-actions" id="os-actions"></div>
+        </div>
+        <div class="sbox">
+          <div class="sbox-head">
+            <div class="fb">
+              <span style="color:var(--text3);font-size:12px">Filtro:</span>
+              <select id="os-filter" onchange="renderOS()">
+                <option value="">Todos</option>
+                <option value="aberta">Aberta</option>
+                <option value="andamento">Em Andamento</option>
+                <option value="concluida">Concluída</option>
+                <option value="faturada">Faturada</option>
+                <option value="cancelada">Cancelada</option>
+              </select>
+            </div>
+            <span class="sbox-title" id="os-count">—</span>
+          </div>
+          <div class="tw"><table>
+            <thead><tr><th>#OS</th><th>Cliente</th><th>Veículo / Matrícula</th><th>Entrada</th><th>Status</th><th>Total</th><th>Ações</th></tr></thead>
+            <tbody id="os-tb"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- STOCK -->
+      <div class="page" id="page-stock">
+        <div class="ph">
+          <div><div class="ph-title">Stock de Peças</div><div class="ph-sub">Inventário e controlo</div></div>
+          <div class="ph-actions" id="stock-actions"></div>
+        </div>
+        <div class="sbox">
+          <div class="tw"><table>
+            <thead><tr id="stock-th"></tr></thead>
+            <tbody id="stock-tb"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- FATURAÇÃO -->
+      <div class="page" id="page-fat">
+        <div class="ph">
+          <div><div class="ph-title">Faturação</div><div class="ph-sub">Faturas e pagamentos</div></div>
+        </div>
+        <div class="sbox">
+          <div class="tw"><table>
+            <thead><tr><th>Nº Fatura</th><th>Data</th><th>Cliente</th><th>Matrícula</th><th>OS</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody id="fat-tb"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- HISTÓRICO -->
+      <div class="page" id="page-hist">
+        <div class="ph">
+          <div><div class="ph-title">Histórico por Veículo</div><div class="ph-sub">Pesquisa por matrícula</div></div>
+        </div>
+        <div class="sbox" style="margin-bottom:18px">
+          <div class="sbox-head">
+            <div style="display:flex;gap:8px;width:100%">
+              <input id="hist-q" type="text" placeholder="Digite a matrícula..." style="flex:1;padding:9px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:14px;outline:none" onkeydown="if(event.key==='Enter')searchHist()">
+              <button class="btn btn-teal" onclick="searchHist()">🔍 Pesquisar</button>
+            </div>
+          </div>
+        </div>
+        <div id="hist-out"></div>
+      </div>
+
+      <!-- UTILIZADORES (admin) -->
+      <div class="page" id="page-users">
+        <div class="ph">
+          <div><div class="ph-title">Utilizadores</div><div class="ph-sub">Gestão de acessos</div></div>
+          <button class="btn btn-gold" onclick="openUserModal()">➕ Novo Utilizador</button>
+        </div>
+        <div class="sbox">
+          <div class="tw"><table>
+            <thead><tr><th>Utilizador</th><th>Perfil</th><th>Estado</th></tr></thead>
+            <tbody id="users-tb"></tbody>
+          </table></div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- TOAST -->
+<div id="tc"></div>
+
+<!-- ── MODALS ── -->
+
+<!-- OS Modal (create/edit) -->
+<div class="ov" id="ov-os" onclick="closeOVIf(event,'ov-os')">
+  <div class="modal" id="modal-os">
+    <div class="mh"><div class="mt" id="mos-title">Nova OS</div><button class="mx" onclick="closeOV('ov-os')">✕</button></div>
+    <div class="mb" id="mos-body"></div>
+    <div class="mf" id="mos-foot"></div>
+  </div>
+</div>
+
+<!-- View OS Modal -->
+<div class="ov" id="ov-vos" onclick="closeOVIf(event,'ov-vos')">
+  <div class="modal" id="modal-vos">
+    <div class="mh"><div class="mt" id="mvos-title">OS</div><button class="mx" onclick="closeOV('ov-vos')">✕</button></div>
+    <div class="mb" id="mvos-body"></div>
+    <div class="mf"><button class="btn btn-ghost" onclick="closeOV('ov-vos')">Fechar</button></div>
+  </div>
+</div>
+
+<!-- Client Modal -->
+<div class="ov" id="ov-cli" onclick="closeOVIf(event,'ov-cli')">
+  <div class="modal" id="modal-cli">
+    <div class="mh"><div class="mt" id="mcli-title">Cliente</div><button class="mx" onclick="closeOV('ov-cli')">✕</button></div>
+    <div class="mb" id="mcli-body"></div>
+    <div class="mf" id="mcli-foot"></div>
+  </div>
+</div>
+
+<!-- Stock Modal -->
+<div class="ov" id="ov-stock" onclick="closeOVIf(event,'ov-stock')">
+  <div class="modal sm" id="modal-stock">
+    <div class="mh"><div class="mt" id="mst-title">Peça</div><button class="mx" onclick="closeOV('ov-stock')">✕</button></div>
+    <div class="mb" id="mst-body"></div>
+    <div class="mf" id="mst-foot"></div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="ov" id="ov-confirm" onclick="closeOVIf(event,'ov-confirm')">
+  <div class="modal sm">
+    <div class="mh"><div class="mt">⚠️ Confirmar</div><button class="mx" onclick="closeOV('ov-confirm')">✕</button></div>
+    <div class="mb"><p id="confirm-msg" style="color:var(--text2);line-height:1.7"></p></div>
+    <div class="mf">
+      <button class="btn btn-ghost" onclick="closeOV('ov-confirm')">Cancelar</button>
+      <button class="btn btn-red" id="confirm-ok">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- User Modal -->
+<div class="ov" id="ov-user" onclick="closeOVIf(event,'ov-user')">
+  <div class="modal sm">
+    <div class="mh"><div class="mt">➕ Novo Utilizador</div><button class="mx" onclick="closeOV('ov-user')">✕</button></div>
+    <div class="mb">
+      <div class="fg"><label>Utilizador</label><input id="nu-name" type="text" placeholder="mecanico3"></div>
+      <div class="fg"><label>Palavra-passe</label><input id="nu-pass" type="password" placeholder="••••••••"></div>
+      <div class="fg"><label>Perfil</label>
+        <select id="nu-role">
+          <option value="mecanico">Mecânico</option>
+          <option value="rececionista">Recepcionista</option>
+        </select>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-ghost" onclick="closeOV('ov-user')">Cancelar</button>
+      <button class="btn btn-gold" onclick="saveUser()">Criar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mechanic work modal (add pieces/services during execution) -->
+<div class="ov" id="ov-work" onclick="closeOVIf(event,'ov-work')">
+  <div class="modal" id="modal-work">
+    <div class="mh"><div class="mt" id="mwork-title">Registar Trabalho</div><button class="mx" onclick="closeOV('ov-work')">✕</button></div>
+    <div class="mb" id="mwork-body"></div>
+    <div class="mf" id="mwork-foot"></div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
